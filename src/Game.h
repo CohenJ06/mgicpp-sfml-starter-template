@@ -21,7 +21,21 @@ class Game
   sf::RenderWindow& window;
   
   sf::Texture background_texture;
-  sf::Sprite background = sf::Sprite(background_texture);
+  sf::Texture animals[3];
+  sf::Texture passports[3];
+
+
+  sf::Sprite* background = nullptr;
+  sf::Sprite* character = nullptr;
+  sf::Sprite* passport = nullptr;
+  sf::Sprite* dragged = nullptr;
+  sf::Vector2f dragOffset;
+  
+  void newCustomer();
+  void dragSprite(sf::Sprite* sprite);
+ 
+  bool shouldAccept;
+
 
 };
 
