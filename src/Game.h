@@ -19,7 +19,7 @@ class Game
 
  private:
   sf::RenderWindow& window;
-  
+
   sf::Texture background_texture;
   sf::Texture animals[3];
   sf::Texture passports[3];
@@ -27,8 +27,7 @@ class Game
   sf::Texture rejectButton_texture;
   sf::Texture rejectStamp_texture;
   sf::Texture acceptStamp_texture;
-
-
+  sf::Font font;
   sf::Sprite* background = nullptr;
   sf::Sprite* character = nullptr;
   sf::Sprite* passport = nullptr;
@@ -49,7 +48,8 @@ class Game
   bool buttonClicked = false;
   bool animalAccepted = false;
 
-
+  enum GameState{MENU, PLAYING, WIN, LOSE, INSTRUCTIONS};
+  GameState state = MENU;
 
 
 

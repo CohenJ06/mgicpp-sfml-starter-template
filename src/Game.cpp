@@ -43,13 +43,17 @@ bool Game::init()
     passport = new sf::Sprite(passports[rand() % 3]);
 
 	newCustomer();
+	state = MENU;
     return true;
 }
-
 
 void Game::update(float dt)
 {
 	dragSprite(dragged);
+	if (state != PLAYING) {
+		return;
+	}
+
 }
 
 void Game::render()
@@ -64,7 +68,7 @@ void Game::render()
 	}
 	else
 	{
-				if (animalAccepted)
+		if (animalAccepted)
 		{
 			window.draw(*acceptStamp);
 		}
@@ -187,5 +191,7 @@ void Game::dragSprite(sf::Sprite* sprite)
 	acceptStamp->setPosition(stampPosition);
 	rejectStamp->setPosition(stampPosition);
 }
+
+
 
 
