@@ -18,6 +18,7 @@ Game::~Game()
 	delete rejectButton;
 	delete rejectStamp;
 	delete acceptStamp;
+	delete startButton;
 }
 
 bool Game::init()
@@ -33,12 +34,14 @@ bool Game::init()
 	rejectButton_texture.loadFromFile("../Data/Images/Critter Crossing/reject button.png");
 	acceptStamp_texture.loadFromFile("../Data/Images/Critter Crossing/accept.png");
 	rejectStamp_texture.loadFromFile("../Data/Images/Critter Crossing/reject.png");
+	startButton_texture.loadFromFile("../Data/Images/My_art/StartButton.png");
 
 	acceptButton = new sf::Sprite (acceptButton_texture);
 	rejectButton = new sf::Sprite(rejectButton_texture);
 	background = new sf::Sprite(background_texture);
 	acceptStamp = new sf::Sprite(acceptStamp_texture);
 	rejectStamp = new sf::Sprite(rejectStamp_texture);
+	startButton = new sf::Sprite(startButton_texture);
     character = new sf::Sprite(animals[rand() % 3]);
     passport = new sf::Sprite(passports[rand() % 3]);
 
@@ -53,7 +56,10 @@ void Game::update(float dt)
 	if (state != PLAYING) {
 		return;
 	}
+	if (state == MENU)
+	{
 
+	}
 }
 
 void Game::render()
@@ -61,6 +67,7 @@ void Game::render()
 	window.draw(*background);
 	window.draw(*character);
 	window.draw(*passport);
+
 	if (!buttonClicked)
 	{
 		window.draw(*acceptButton);
@@ -74,7 +81,7 @@ void Game::render()
 		}
 		else { window.draw(*rejectStamp); }
 	}
-
+	window.draw(*startButton);
 }
 
 void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
@@ -178,6 +185,9 @@ void Game::newCustomer()
 	rejectButton->setPosition(sf::Vector2f(window.getSize().x / 1.25, window.getSize().y / 1.65));
 	acceptStamp->setScale({ 0.6,0.6 });
 	rejectStamp->setScale({ 0.6,0.6 });
+	
+
+	startButton->setPosition(sf::Vector2f(window.getSize().x / 12, window.getSize().y / 12));
 
 }
 void Game::dragSprite(sf::Sprite* sprite)

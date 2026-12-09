@@ -27,7 +27,10 @@ class Game
   sf::Texture rejectButton_texture;
   sf::Texture rejectStamp_texture;
   sf::Texture acceptStamp_texture;
+  sf::Texture startButton_texture;
+
   sf::Font font;
+
   sf::Sprite* background = nullptr;
   sf::Sprite* character = nullptr;
   sf::Sprite* passport = nullptr;
@@ -36,7 +39,10 @@ class Game
   sf::Sprite* rejectButton = nullptr;
   sf::Sprite* rejectStamp = nullptr;
   sf::Sprite* acceptStamp = nullptr;
-  
+  sf::Sprite* startButton = nullptr;
+
+  sf::String score;
+
   sf::Vector2f dragOffset;
   sf::Vector2f stampOffset = { 100.f, 150.f };
   
