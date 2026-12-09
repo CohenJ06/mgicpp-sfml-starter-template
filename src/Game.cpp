@@ -8,6 +8,7 @@ Game::Game(sf::RenderWindow& game_window)
   srand(time(NULL));
 }
 
+
 Game::~Game()
 {
 	delete character;
