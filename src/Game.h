@@ -23,18 +23,34 @@ class Game
   sf::Texture background_texture;
   sf::Texture animals[3];
   sf::Texture passports[3];
+  sf::Texture acceptButton_texture;
+  sf::Texture rejectButton_texture;
+  sf::Texture rejectStamp_texture;
+  sf::Texture acceptStamp_texture;
 
 
   sf::Sprite* background = nullptr;
   sf::Sprite* character = nullptr;
   sf::Sprite* passport = nullptr;
   sf::Sprite* dragged = nullptr;
+  sf::Sprite* acceptButton = nullptr;
+  sf::Sprite* rejectButton = nullptr;
+  sf::Sprite* rejectStamp = nullptr;
+  sf::Sprite* acceptStamp = nullptr;
+  
   sf::Vector2f dragOffset;
+  sf::Vector2f stampOffset = { 100.f, 150.f };
   
   void newCustomer();
   void dragSprite(sf::Sprite* sprite);
  
-  bool shouldAccept;
+  bool shouldAccept = false;
+  int score = 0;
+  bool buttonClicked = false;
+  bool animalAccepted = false;
+
+
+
 
 
 };
