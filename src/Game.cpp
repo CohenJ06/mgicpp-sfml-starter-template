@@ -19,6 +19,8 @@ Game::~Game()
 	delete rejectStamp;
 	delete acceptStamp;
 	delete startButton;
+	delete optionsButton;
+	delete quitButton;
 }
 
 bool Game::init()
@@ -35,6 +37,10 @@ bool Game::init()
 	acceptStamp_texture.loadFromFile("../Data/Images/Critter Crossing/accept.png");
 	rejectStamp_texture.loadFromFile("../Data/Images/Critter Crossing/reject.png");
 	startButton_texture.loadFromFile("../Data/Images/My_art/StartButton.png");
+	quitButton_texture.loadFromFile("../Data/Images/My_art/quitButton.png");
+	optionsButton_texture.loadFromFile("../Data/Images/My_art/optionsButton.png");
+
+
 
 	acceptButton = new sf::Sprite (acceptButton_texture);
 	rejectButton = new sf::Sprite(rejectButton_texture);
@@ -42,11 +48,13 @@ bool Game::init()
 	acceptStamp = new sf::Sprite(acceptStamp_texture);
 	rejectStamp = new sf::Sprite(rejectStamp_texture);
 	startButton = new sf::Sprite(startButton_texture);
+	quitButton = new sf::Sprite(quitButton_texture);
+	optionsButton = new sf::Sprite(optionsButton_texture);
     character = new sf::Sprite(animals[rand() % 3]);
     passport = new sf::Sprite(passports[rand() % 3]);
 
 	newCustomer();
-	state = MENU;
+	setState(MENU);
     return true;
 }
 
@@ -202,6 +210,39 @@ void Game::dragSprite(sf::Sprite* sprite)
 	rejectStamp->setPosition(stampPosition);
 }
 
+void Game::centreSprites(sf::Sprite* sprite, float row)
+{
+	sf::FloatRect b = sprite->getGlobalBounds();
+	sprite->setOrigin(b.size / 2.f);
+	sprite->setPosition({ window.getSize().x / 2.f, window.getSize().y / 2.f + row * 90.f });
+}
 
+void Game::centreText(sf::Text* text, sf::Vector2f position)
+{
+	sf::FloatRect b = text->getGlobalBounds();
+	text->setOrigin(b.position + b.size / 2.f);
+	text->setPosition(position);
+}
 
+bool Game::isClicked(sf::Sprite* sprite, sf::Vector2f mouse) 
+{
+	return sprite->getGlobalBounds().contains(mouse);
+}
+
+void Game::setState(GameState newState)
+{
+	if (newState == SETTINGS) 
+	{
+		previousState = state;
+	}
+	state = newState;
+
+	switch (state) 
+	{
+	case MENU:
+	{
+		titleText->setString("Critters Crossing");
+		centreSprites()
+	}
+}
 
