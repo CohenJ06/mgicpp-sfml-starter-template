@@ -20,6 +20,10 @@ class Game
  private:
   sf::RenderWindow& window;
 
+  enum GameState{MENU, PLAYING, PAUSED, WIN, LOSE, SETTINGS};
+  GameState state = MENU;
+  GameState previousState = MENU;
+
   sf::Texture background_texture;
   sf::Texture animals[3];
   sf::Texture passports[3];
@@ -28,8 +32,11 @@ class Game
   sf::Texture rejectStamp_texture;
   sf::Texture acceptStamp_texture;
   sf::Texture startButton_texture;
+  sf::Texture quitButton_texture;
+  sf::Texture optionsButton_texture;
 
   sf::Font font;
+  sf::Text* titleText = nullptr;
 
   sf::Sprite* background = nullptr;
   sf::Sprite* character = nullptr;
@@ -40,24 +47,25 @@ class Game
   sf::Sprite* rejectStamp = nullptr;
   sf::Sprite* acceptStamp = nullptr;
   sf::Sprite* startButton = nullptr;
-
-  sf::String score;
+  sf::Sprite* quitButton = nullptr;
+  sf::Sprite* optionsButton = nullptr;
 
   sf::Vector2f dragOffset;
   sf::Vector2f stampOffset = { 100.f, 150.f };
   
   void newCustomer();
   void dragSprite(sf::Sprite* sprite);
+  
+  void setState(GameState newState);
+  void startNewGame();
+  void centreSprites(sf::Sprite* sprite, float row);
+  void centreText(sf::Text* text, sf::Vector2f position);
+  bool isClicked(sf::Sprite* sprite, sf::Vector2f mouse);
  
   bool shouldAccept = false;
   int score = 0;
   bool buttonClicked = false;
   bool animalAccepted = false;
-
-  enum GameState{MENU, PLAYING, WIN, LOSE, INSTRUCTIONS};
-  GameState state = MENU;
-
-
 
 };
 

@@ -21,6 +21,7 @@ Game::~Game()
 	delete startButton;
 	delete optionsButton;
 	delete quitButton;
+	delete titleText;
 }
 
 bool Game::init()
@@ -39,9 +40,9 @@ bool Game::init()
 	startButton_texture.loadFromFile("../Data/Images/My_art/StartButton.png");
 	quitButton_texture.loadFromFile("../Data/Images/My_art/quitButton.png");
 	optionsButton_texture.loadFromFile("../Data/Images/My_art/optionsButton.png");
+	font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf");
 
-
-
+	titleText = new sf::Text(font, "", 64);
 	acceptButton = new sf::Sprite (acceptButton_texture);
 	rejectButton = new sf::Sprite(rejectButton_texture);
 	background = new sf::Sprite(background_texture);
@@ -60,62 +61,116 @@ bool Game::init()
 
 void Game::update(float dt)
 {
-	dragSprite(dragged);
-	if (state != PLAYING) {
+
+	if (state == PLAYING) {
+		dragSprite(dragged);
 		return;
 	}
-	if (state == MENU)
-	{
 
+	sf::Vector2f mouse = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+	sf::Sprite* menuSprites[] = { startButton, optionsButton, quitButton, };
+	
+	for (sf::Sprite* s : menuSprites) 
+	{
+		s->setColor(isClicked(s, mouse) ? sf::Color(190, 190, 190) : sf::Color::White);
 	}
 }
 
 void Game::render()
 {
 	window.draw(*background);
-	window.draw(*character);
-	window.draw(*passport);
+	
+	if (state == PLAYING || state == PAUSED)
+	{
+		window.draw(*character);
+		window.draw(*passport);
 
-	if (!buttonClicked)
-	{
-		window.draw(*acceptButton);
-		window.draw(*rejectButton);
-	}
-	else
-	{
-		if (animalAccepted)
+		if (!buttonClicked)
 		{
-			window.draw(*acceptStamp);
+			window.draw(*acceptButton);
+			window.draw(*rejectButton);
 		}
-		else { window.draw(*rejectStamp); }
+		else 
+		{
+			window.draw(animalAccepted ? *acceptStamp : *rejectStamp);
+		}
 	}
-	window.draw(*startButton);
+	if (state == PAUSED)
+	{
+		sf::RectangleShape overlay(sf::Vector2f(window.getSize()));
+		overlay.setFillColor(sf::Color(0, 0, 0, 160));
+		window.draw(overlay);
+	}
+	if (state == MENU || state == PAUSED) 
+	{
+		window.draw(*titleText);
+		window.draw(*startButton);
+		window.draw(*optionsButton);
+		window.draw(*quitButton);
+	}
+	else if (state == SETTINGS)
+	{
+		window.draw(*titleText);
+	}
 }
 
 void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
-	
-	sf::Vector2i position = event->position;
-
-	if (event->button == sf::Mouse::Button::Left)
+	if (event->button != sf::Mouse::Button::Left) 
 	{
-		sf::Vector2f mouse = window.mapPixelToCoords(event->position);
+		return;
+	}
+	sf::Vector2f mouse = window.mapPixelToCoords(event->position);
 
-		if (!buttonClicked && acceptButton->getGlobalBounds().contains(mouse))
+	if (state == MENU)
+	{
+		if (isClicked(startButton, mouse))
 		{
-			buttonClicked = true;
-			animalAccepted = true;
+			startNewGame();
 		}
-		else if (!buttonClicked && rejectButton->getGlobalBounds().contains(mouse))
+		else if (isClicked(optionsButton, mouse))
 		{
-			buttonClicked = true;
-			animalAccepted = false;
+			setState(SETTINGS);
 		}
-		else if (passport->getGlobalBounds().contains(mouse))
+		else if (isClicked(quitButton, mouse)) 
 		{
-			dragged = passport;
-			dragOffset = passport->getPosition() - mouse;
+			window.close();
 		}
+	}
+	if (state == PAUSED)
+	{
+		if (isClicked(startButton, mouse))
+		{
+			setState(PLAYING);
+		}
+		else if (isClicked(optionsButton, mouse))
+		{
+			setState(SETTINGS);
+		}
+		else if (isClicked(quitButton, mouse)) 
+		{
+			window.close();
+		}
+	}
+	if (state == SETTINGS) 
+	{
+		return;
+	}
+
+	if (!buttonClicked && acceptButton->getGlobalBounds().contains(mouse))
+	{
+		buttonClicked = true;
+		animalAccepted = true;
+	}
+	if (!buttonClicked && rejectButton->getGlobalBounds().contains(mouse))
+	{
+		buttonClicked = false;
+		animalAccepted = true;
+	}
+	if (passport->getGlobalBounds().contains(mouse))
+	{
+		dragged = passport;
+		dragOffset = passport->getPosition() - mouse;
 	}
 }
 
@@ -143,6 +198,21 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 
 void Game::keyPressed(const sf::Event::KeyPressed* event)
 {
+	if (event->scancode == sf::Keyboard::Scancode::Escape)
+	{
+		if (state == PLAYING)
+		{
+			setState(PAUSED);
+		}
+		else if (state == PAUSED)
+		{
+			setState(PLAYING);
+		}
+		else if (state == SETTINGS)
+		{
+			setState(previousState);
+		}
+	}
 	
 	if (event->scancode == sf::Keyboard::Scancode::W)
 	{
@@ -154,12 +224,6 @@ void Game::keyPressed(const sf::Event::KeyPressed* event)
 
 void Game::keyReleased(const sf::Event::KeyReleased* event)
 {
-
-	if (event->scancode == sf::Keyboard::Scancode::W)
-	{
-	
-	}
-
 }
 
 void Game::newCustomer()
@@ -167,7 +231,6 @@ void Game::newCustomer()
 	dragged = nullptr;
 	buttonClicked = false;
 	
-	//setting the sprites textures using a random number setting the index  in the array
 	int animalIndex = rand() % 3;
 	int passportIndex = rand() % 3;
 
@@ -182,7 +245,6 @@ void Game::newCustomer()
 	character->setTexture(animals[animalIndex], true);
 	passport->setTexture(passports[passportIndex], true);
 
-	//sprite postions and sizes
 	character->setScale({ 1.0,1.0 });
 	character->setPosition(sf::Vector2f(window.getSize().x / 12, window.getSize().y / 12));
 	passport->setScale({ 0.6,0.6 });
@@ -194,8 +256,6 @@ void Game::newCustomer()
 	acceptStamp->setScale({ 0.6,0.6 });
 	rejectStamp->setScale({ 0.6,0.6 });
 	
-
-	startButton->setPosition(sf::Vector2f(window.getSize().x / 12, window.getSize().y / 12));
 
 }
 void Game::dragSprite(sf::Sprite* sprite)
@@ -240,9 +300,32 @@ void Game::setState(GameState newState)
 	switch (state) 
 	{
 	case MENU:
-	{
 		titleText->setString("Critters Crossing");
-		centreSprites()
+		centreSprites(startButton, 0);
+		centreSprites(optionsButton, 1);
+		centreSprites(quitButton, 2);
+		break;
+	case PAUSED:
+		titleText->setString("Paused");
+		centreSprites(startButton, 0);
+		centreSprites(optionsButton, 1);
+		centreSprites(quitButton, 2);
+		break;
+	case SETTINGS:
+		titleText->setString("Settings");
+		centreSprites(startButton, 0);
+		centreSprites(optionsButton, 0);
+		break;
+	default:
+		break;
 	}
+	centreText(titleText, { window.getSize().x / 2.f, window.getSize().y / 2.f - 200.f });
+}
+
+void Game::startNewGame()
+{
+	score = 0;
+	newCustomer();
+	setState(PLAYING);
 }
 
