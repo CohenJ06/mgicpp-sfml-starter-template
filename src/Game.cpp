@@ -54,6 +54,10 @@ bool Game::init()
     character = new sf::Sprite(animals[rand() % 3]);
     passport = new sf::Sprite(passports[rand() % 3]);
 
+	startButton->setScale({ 5,5 });
+	optionsButton->setScale({ 5,5 });
+	quitButton->setScale({ 5,5 });
+
 	newCustomer();
 	setState(MENU);
     return true;
@@ -272,14 +276,15 @@ void Game::dragSprite(sf::Sprite* sprite)
 
 void Game::centreSprites(sf::Sprite* sprite, float row)
 {
-	sf::FloatRect b = sprite->getGlobalBounds();
+	sf::FloatRect b = sprite->getLocalBounds();
 	sprite->setOrigin(b.size / 2.f);
-	sprite->setPosition({ window.getSize().x / 2.f, window.getSize().y / 2.f + row * 90.f });
+	float spacing = startButton->getGlobalBounds().size.y * 0.7f;
+	sprite->setPosition({ window.getSize().x / 2.f, window.getSize().y / 2.f + row * spacing });
 }
 
 void Game::centreText(sf::Text* text, sf::Vector2f position)
 {
-	sf::FloatRect b = text->getGlobalBounds();
+	sf::FloatRect b = text->getLocalBounds();
 	text->setOrigin(b.position + b.size / 2.f);
 	text->setPosition(position);
 }
@@ -301,15 +306,15 @@ void Game::setState(GameState newState)
 	{
 	case MENU:
 		titleText->setString("Critters Crossing");
-		centreSprites(startButton, 0);
-		centreSprites(optionsButton, 1);
-		centreSprites(quitButton, 2);
+		centreSprites(startButton, -1);
+		centreSprites(optionsButton, 0);
+		centreSprites(quitButton, 1);
 		break;
 	case PAUSED:
 		titleText->setString("Paused");
-		centreSprites(startButton, 0);
-		centreSprites(optionsButton, 1);
-		centreSprites(quitButton, 2);
+		centreSprites(startButton, -1);
+		centreSprites(optionsButton, 0);
+		centreSprites(quitButton, 1);
 		break;
 	case SETTINGS:
 		titleText->setString("Settings");
@@ -319,7 +324,7 @@ void Game::setState(GameState newState)
 	default:
 		break;
 	}
-	centreText(titleText, { window.getSize().x / 2.f, window.getSize().y / 2.f - 200.f });
+	centreText(titleText, { window.getSize().x / 2.f, window.getSize().y / 2.f - 300.f });
 }
 
 void Game::startNewGame()
