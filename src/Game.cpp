@@ -164,8 +164,8 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 	}
 	if (!buttonClicked && rejectButton->getGlobalBounds().contains(mouse))
 	{
-		buttonClicked = false;
-		animalAccepted = true;
+		buttonClicked = true;
+		animalAccepted = false;
 	}
 	if (passport->getGlobalBounds().contains(mouse))
 	{
