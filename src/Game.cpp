@@ -14,7 +14,7 @@ namespace
 		{{0.5f,0.5f},{0.5f, 0.35f}, {0.5f,0.55f}}
 	};
 
-	const float passportIconHeight = 40.f;
+	const float passportIconHeight = 70.f;
 	const int accessoryChance = 40;
 }
 
@@ -64,9 +64,9 @@ bool Game::init()
 	startButton_texture.loadFromFile("../Data/Images/My_art/StartButton.png");
 	quitButton_texture.loadFromFile("../Data/Images/My_art/quitButton.png");
 	optionsButton_texture.loadFromFile("../Data/Images/My_art/optionsButton.png");
-	hat_texture.loadFromFile("../Data/Images/My_art/Straw_Hat.png");
-	mustache_texture.loadFromFile("../Data/Images/My_art/Mustache.png");
-	glasses_texture.loadFromFile("../Data/Images/My_art/Glasses.png");
+	accessoryTextures[HAT].loadFromFile("../Data/Images/My_art/hat.png");
+	accessoryTextures[GLASSES].loadFromFile("../Data/Images/My_art/glasses.png");
+	accessoryTextures[MUSTACHE].loadFromFile("../Data/Images/My_art/mustache.png");
 	font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf");
 
 	titleText = new sf::Text(font, "", 64);
@@ -92,6 +92,7 @@ bool Game::init()
 		passportIcons[i] = new sf::Sprite(accessoryTextures[i]);
 		float iconScale = passportIconHeight / passportIcons[i]->getLocalBounds().size.y;
 		passportIcons[i]->setScale({ iconScale,iconScale });
+		passportIcons[i]->setOrigin(passportIcons[i]->getLocalBounds().size / 2.f);
 	}
 
 	startButton->setScale({ 5,5 });
@@ -133,7 +134,7 @@ void Game::render()
 	if (state == PLAYING || state == PAUSED)
 	{
 		window.draw(*character);
-		for (int i = 0; ACCESSORY_COUNT; i++)
+		for (int i = 0; i < ACCESSORY_COUNT; i++)
 		{
 			if (animalHas[i])
 			{
@@ -399,7 +400,7 @@ void Game::updatePassPortIcons()
 	float x = b.position.x + b.size.x * 0.1f;
 	float y = b.position.y + b.size.y * 0.75f;
 
-	for (int i = 0; ACCESSORY_COUNT; i++)
+	for (int i = 0; i < ACCESSORY_COUNT; i++)
 	{
 		if (passportHas[i])
 		{
@@ -500,6 +501,7 @@ void Game::setState(GameState newState)
 		titleText->setString("Game Over \n Score: " + std::to_string(score));
 		centreSprites(startButton, -1);
 		centreSprites(quitButton, 0);
+		break;
 	case SETTINGS:
 		titleText->setString("Settings");
 		centreSprites(startButton, 0);
