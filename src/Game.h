@@ -94,7 +94,7 @@ class Game
   const int maxLives = 3;
   int lives = 3;
   const float customerTime = 10.f;
-  float timeLeft = 10, f;
+  float timeLeft = 10.f;
 
 };
 
