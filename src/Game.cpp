@@ -9,9 +9,15 @@ namespace
 {
 	const sf::Vector2f accessoryAnchor[3][3] =
 	{
-		{{0.5f,0.5f},{0.5f, 0.35f}, {0.5f,0.55f}},
-		{{0.5f,0.5f},{0.5f, 0.35f}, {0.5f,0.55f}},
-		{{0.5f,0.5f},{0.5f, 0.35f}, {0.5f,0.55f}}
+	{ {0.5f, 0.03f}, {0.5f, 0.37f}, {0.5f, 0.56f} }, 
+	{ {0.5f, 0.18f}, {0.5f, 0.45f}, {0.5f, 0.62f} },   
+	{ {0.5f, 0.04f}, {0.5f, 0.42f}, {0.5f, 0.62f} } 
+	};
+	const float accessorySize[3][3] =
+	{
+		{ 0.55f, 0.50f, 0.30f },  
+		{ 0.40f, 0.40f, 0.20f },  
+		{ 0.60f, 0.62f, 0.32f }   
 	};
 
 	const float passportIconHeight = 70.f;
@@ -64,7 +70,7 @@ bool Game::init()
 	startButton_texture.loadFromFile("../Data/Images/My_art/StartButton.png");
 	quitButton_texture.loadFromFile("../Data/Images/My_art/quitButton.png");
 	optionsButton_texture.loadFromFile("../Data/Images/My_art/optionsButton.png");
-	accessoryTextures[HAT].loadFromFile("../Data/Images/My_art/hat.png");
+	accessoryTextures[HAT].loadFromFile("../Data/Images/My_art/Straw_Hat.png");
 	accessoryTextures[GLASSES].loadFromFile("../Data/Images/My_art/glasses.png");
 	accessoryTextures[MUSTACHE].loadFromFile("../Data/Images/My_art/mustache.png");
 	font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf");
@@ -389,6 +395,8 @@ void Game::placeAccessories()
 	sf::FloatRect b = character->getGlobalBounds();
 	for (int i = 0; i < ACCESSORY_COUNT; i++)
 	{
+		float s = b.size.x * accessorySize[currentAnimal][i] / accessoryTextures[i].getSize().x;
+		accessories[i]->setScale({ s,s });
 		sf::Vector2f anchor = accessoryAnchor[currentAnimal][i];
 		accessories[i]->setPosition({ b.position.x + b.size.x * anchor.x, b.position.y + b.size.y * anchor.y });
 	}
