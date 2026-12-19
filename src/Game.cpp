@@ -1,6 +1,22 @@
 
 #include "Game.h"
 #include <iostream>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+
+namespace
+{
+	const sf::Vector2f accessoryAnchor[3][3] =
+	{
+		{{0.5f,0.5f},{0.5f, 0.35f}, {0.5f,0.55f}},
+		{{0.5f,0.5f},{0.5f, 0.35f}, {0.5f,0.55f}},
+		{{0.5f,0.5f},{0.5f, 0.35f}, {0.5f,0.55f}}
+	};
+
+	const float passportIconHeight = 40.f;
+	const int accessoryChance = 40;
+}
 
 Game::Game(sf::RenderWindow& game_window)
   : window(game_window)
@@ -22,6 +38,14 @@ Game::~Game()
 	delete optionsButton;
 	delete quitButton;
 	delete titleText;
+	delete scoreText;
+	delete livesText;
+	delete timerText;
+	for (int i = 0; i < ACCESSORY_COUNT; i++)
+	{
+		delete accessories[i];
+		delete passportIcons[i];
+	}
 }
 
 bool Game::init()
@@ -40,9 +64,15 @@ bool Game::init()
 	startButton_texture.loadFromFile("../Data/Images/My_art/StartButton.png");
 	quitButton_texture.loadFromFile("../Data/Images/My_art/quitButton.png");
 	optionsButton_texture.loadFromFile("../Data/Images/My_art/optionsButton.png");
+	hat_texture.loadFromFile("../Data/Images/My_art/Straw_Hat.png");
+	mustache_texture.loadFromFile("../Data/Images/My_art/Mustache.png");
+	glasses_texture.loadFromFile("../Data/Images/My_art/Glasses.png");
 	font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf");
 
 	titleText = new sf::Text(font, "", 64);
+	scoreText = new sf::Text(font, "", 32);
+	livesText = new sf::Text(font, "", 32);
+	timerText = new sf::Text(font, "", 28);
 	acceptButton = new sf::Sprite (acceptButton_texture);
 	rejectButton = new sf::Sprite(rejectButton_texture);
 	background = new sf::Sprite(background_texture);
@@ -54,9 +84,23 @@ bool Game::init()
     character = new sf::Sprite(animals[rand() % 3]);
     passport = new sf::Sprite(passports[rand() % 3]);
 
+	for (int i = 0; i < ACCESSORY_COUNT; i++)
+	{
+		accessories[i] = new sf::Sprite(accessoryTextures[i]);
+		accessories[i]->setOrigin(accessories[i]->getLocalBounds().size / 2.f);
+
+		passportIcons[i] = new sf::Sprite(accessoryTextures[i]);
+		float iconScale = passportIconHeight / passportIcons[i]->getLocalBounds().size.y;
+		passportIcons[i]->setScale({ iconScale,iconScale });
+	}
+
 	startButton->setScale({ 5,5 });
 	optionsButton->setScale({ 5,5 });
 	quitButton->setScale({ 5,5 });
+
+	scoreText->setPosition({ 20.f, 10.f });
+	livesText->setPosition({ window.getSize().x - 200.f, 10.f });
+	timerText->setPosition({ 20.f, window.getSize().y - 75.f });
 
 	newCustomer();
 	setState(MENU);
@@ -65,9 +109,11 @@ bool Game::init()
 
 void Game::update(float dt)
 {
+	updateHud();
 
 	if (state == PLAYING) {
 		dragSprite(dragged);
+		updateTimer(dt);
 		return;
 	}
 
@@ -87,7 +133,22 @@ void Game::render()
 	if (state == PLAYING || state == PAUSED)
 	{
 		window.draw(*character);
+		for (int i = 0; ACCESSORY_COUNT; i++)
+		{
+			if (animalHas[i])
+			{
+				window.draw(*accessories[i]);
+			}
+		}
 		window.draw(*passport);
+
+		for (int i = 0; i < ACCESSORY_COUNT; i++)
+		{
+			if (passportHas[i])
+			{
+				window.draw(*passportIcons[i]);
+			}
+		}
 
 		if (!buttonClicked)
 		{
@@ -99,7 +160,26 @@ void Game::render()
 			window.draw(animalAccepted ? *acceptStamp : *rejectStamp);
 		}
 	}
-	if (state == PAUSED)
+	if (state == PLAYING || state == PAUSED || state == LOSE)
+	{
+		window.draw(*scoreText);
+		window.draw(*livesText);
+	}
+	if (state == PLAYING || state == PAUSED)
+	{
+		float fraction = timeLeft / customerTime;
+		if (fraction < 0.f)
+		{
+			fraction = 0.f;
+		}
+		sf::RectangleShape timeBar(sf::Vector2f(400.f * fraction, 20.f));
+		timeBar.setPosition({ 20.f, window.getSize().y - 35.f });
+		timeBar.setFillColor(timeLeft < 3.f ? sf::Color(220, 50, 50) : sf::Color(80, 200, 90));
+		window.draw(*timerText);
+		window.draw(timeBar);
+	}
+
+	if (state == PAUSED || state == LOSE)
 	{
 		sf::RectangleShape overlay(sf::Vector2f(window.getSize()));
 		overlay.setFillColor(sf::Color(0, 0, 0, 160));
@@ -110,6 +190,12 @@ void Game::render()
 		window.draw(*titleText);
 		window.draw(*startButton);
 		window.draw(*optionsButton);
+		window.draw(*quitButton);
+	}
+	else if (state == LOSE)
+	{
+		window.draw(*titleText);
+		window.draw(*startButton);
 		window.draw(*quitButton);
 	}
 	else if (state == SETTINGS)
@@ -140,6 +226,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 		{
 			window.close();
 		}
+		return;
 	}
 	if (state == PAUSED)
 	{
@@ -155,8 +242,21 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 		{
 			window.close();
 		}
+		return;
 	}
-	if (state == SETTINGS) 
+	if (state == LOSE)
+	{
+		if (isClicked(startButton, mouse))
+		{
+			startNewGame();
+		}
+		else if (isClicked(quitButton, mouse))
+		{
+			window.close();
+		}
+		return;
+	}
+	if (state != PLAYING) 
 	{
 		return;
 	}
@@ -182,7 +282,7 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 {
 	if (event->button == sf::Mouse::Button::Left)
 	{
-		if (dragged == passport && buttonClicked && passport->getGlobalBounds().findIntersection(character->getGlobalBounds()))
+		if (state == PLAYING && dragged == passport && buttonClicked && passport->getGlobalBounds().findIntersection(character->getGlobalBounds()))
 		{
 			if (animalAccepted == shouldAccept)
 			{
@@ -191,9 +291,13 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 			else 
 			{
 				score  -= 20;
+				RegisterMistake();
 			}
 			std::cout << score;
-			newCustomer();
+			if (state == PLAYING)
+			{
+				newCustomer();
+			}
 		}
 		dragged = nullptr;
 	}
@@ -234,19 +338,33 @@ void Game::newCustomer()
 {
 	dragged = nullptr;
 	buttonClicked = false;
-	
-	int animalIndex = rand() % 3;
-	int passportIndex = rand() % 3;
+	timeLeft = customerTime;
 
-	if (animalIndex == passportIndex)
+	bool valid = (rand() % 2 == 0);
+	currentAnimal = rand() % 3;
+	int passportIndex = currentAnimal;
+
+	for (int i = 0; i < ACCESSORY_COUNT; i++)
 	{
-		shouldAccept = true;
+		animalHas[i] = (rand() % 100) < accessoryChance;
+		passportHas[i] = animalHas[i];
 	}
-	else {
-		shouldAccept = false;
+	if (!valid)
+	{
+		int fault = rand() % (ACCESSORY_COUNT + 1);
+		if (fault == ACCESSORY_COUNT)
+		{
+			passportIndex = (currentAnimal + 1 + rand() % 2) % 3;
+		}
+		else {
+			passportHas[fault] = !passportHas[fault];
+		}
 	}
 
-	character->setTexture(animals[animalIndex], true);
+	shouldAccept = valid;
+
+	character->setTexture(animals[currentAnimal], true);
+
 	passport->setTexture(passports[passportIndex], true);
 
 	character->setScale({ 1.0,1.0 });
@@ -260,8 +378,37 @@ void Game::newCustomer()
 	acceptStamp->setScale({ 0.6,0.6 });
 	rejectStamp->setScale({ 0.6,0.6 });
 	
-
+	placeAccessories();
+	updatePassPortIcons();
 }
+
+
+void Game::placeAccessories()
+{
+	sf::FloatRect b = character->getGlobalBounds();
+	for (int i = 0; i < ACCESSORY_COUNT; i++)
+	{
+		sf::Vector2f anchor = accessoryAnchor[currentAnimal][i];
+		accessories[i]->setPosition({ b.position.x + b.size.x * anchor.x, b.position.y + b.size.y * anchor.y });
+	}
+}
+
+void Game::updatePassPortIcons()
+{
+	sf::FloatRect b = passport->getGlobalBounds();
+	float x = b.position.x + b.size.x * 0.1f;
+	float y = b.position.y + b.size.y * 0.75f;
+
+	for (int i = 0; ACCESSORY_COUNT; i++)
+	{
+		if (passportHas[i])
+		{
+			passportIcons[i]->setPosition({ x,y });
+			x += passportIcons[i]->getGlobalBounds().size.x + 10.f;
+		}
+	}
+}
+
 void Game::dragSprite(sf::Sprite* sprite)
 {
 	if (sprite != nullptr)
@@ -272,6 +419,39 @@ void Game::dragSprite(sf::Sprite* sprite)
 	sf::Vector2f stampPosition = passport->getPosition() + stampOffset;
 	acceptStamp->setPosition(stampPosition);
 	rejectStamp->setPosition(stampPosition);
+	updatePassPortIcons();
+}
+
+void Game::updateTimer(float dt)
+{
+	timeLeft -= dt;
+	if (timeLeft <= 0.f)
+	{
+		RegisterMistake();
+		if (state == PLAYING)
+		{
+			newCustomer();
+		}
+	}
+}
+void Game::RegisterMistake()
+{
+	lives--;
+	if (lives <= 0)
+	{
+		lives = 0;
+		setState(LOSE);
+	}
+}
+
+void Game::updateHud()
+{
+	scoreText->setString("Score: " + std::to_string(score));
+	livesText->setString("Lives: " + std::to_string(lives));
+
+	float shown = timeLeft > 0.f ? timeLeft : 0.f;
+	std::string t = std::to_string(shown);
+	timerText->setString("Time: " + t.substr(0, t.find('.') + 2));
 }
 
 void Game::centreSprites(sf::Sprite* sprite, float row)
@@ -316,6 +496,10 @@ void Game::setState(GameState newState)
 		centreSprites(optionsButton, 0);
 		centreSprites(quitButton, 1);
 		break;
+	case LOSE:
+		titleText->setString("Game Over \n Score: " + std::to_string(score));
+		centreSprites(startButton, -1);
+		centreSprites(quitButton, 0);
 	case SETTINGS:
 		titleText->setString("Settings");
 		centreSprites(startButton, 0);
@@ -330,6 +514,7 @@ void Game::setState(GameState newState)
 void Game::startNewGame()
 {
 	score = 0;
+	lives = maxLives;
 	newCustomer();
 	setState(PLAYING);
 }

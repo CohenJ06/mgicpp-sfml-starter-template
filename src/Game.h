@@ -24,9 +24,12 @@ class Game
   GameState state = MENU;
   GameState previousState = MENU;
 
+  enum Accessory{HAT, GLASSES, MUSTACHE, ACCESSORY_COUNT};
+
   sf::Texture background_texture;
   sf::Texture animals[3];
   sf::Texture passports[3];
+  sf::Texture accessoryTextures[ACCESSORY_COUNT];
   sf::Texture acceptButton_texture;
   sf::Texture rejectButton_texture;
   sf::Texture rejectStamp_texture;
@@ -34,9 +37,15 @@ class Game
   sf::Texture startButton_texture;
   sf::Texture quitButton_texture;
   sf::Texture optionsButton_texture;
+  sf::Texture hat_texture;
+  sf::Texture glasses_texture;
+  sf::Texture mustache_texture;
 
   sf::Font font;
   sf::Text* titleText = nullptr;
+  sf::Text* scoreText = nullptr;
+  sf::Text* livesText = nullptr;
+  sf::Text* timerText = nullptr;
 
   sf::Sprite* background = nullptr;
   sf::Sprite* character = nullptr;
@@ -49,9 +58,24 @@ class Game
   sf::Sprite* startButton = nullptr;
   sf::Sprite* quitButton = nullptr;
   sf::Sprite* optionsButton = nullptr;
+  sf::Sprite* glasses = nullptr;
+  sf::Sprite* hat = nullptr;
+  sf::Sprite* mustache = nullptr;
+
+  sf::Sprite* accessories[ACCESSORY_COUNT] = { nullptr,nullptr,nullptr };
+  sf::Sprite* passportIcons[ACCESSORY_COUNT] = { nullptr,nullptr,nullptr };
+  bool animalHas[ACCESSORY_COUNT] = { false,false,false };
+  bool passportHas[ACCESSORY_COUNT] = { false,false,false };
+  int currentAnimal = 0;
 
   sf::Vector2f dragOffset;
   sf::Vector2f stampOffset = { 100.f, 150.f };
+
+  void placeAccessories();
+  void updatePassPortIcons();
+  void updateHud();
+  void updateTimer(float dt);
+  void RegisterMistake();
   
   void newCustomer();
   void dragSprite(sf::Sprite* sprite);
@@ -66,6 +90,11 @@ class Game
   int score = 0;
   bool buttonClicked = false;
   bool animalAccepted = false;
+
+  const int maxLives = 3;
+  int lives = 3;
+  const float customerTime = 10.f;
+  float timeLeft = 10, f;
 
 };
 
